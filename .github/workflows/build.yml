@@ -1,11 +1,10 @@
-
 name: Build TuTor Client
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [main, master]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
@@ -26,21 +25,27 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Verify Gradle wrapper
+        working-directory: TuTorClient
+        run: |
+          test -f gradlew
+          test -f gradle/wrapper/gradle-wrapper.jar
+          test -f gradle/wrapper/gradle-wrapper.properties
+          chmod +x gradlew
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Grant execute permission
-        run: chmod +x ./gradlew
+      - name: Build Minecraft mod
+        working-directory: TuTorClient
+        run: ./gradlew --no-daemon clean build
 
-      - name: Build project
-        run: ./gradlew build --no-daemon
-
-      - name: Upload TuTor Client JAR
+      - name: Upload built JAR
         uses: actions/upload-artifact@v4
         with:
           name: TuTor-Client-1.0
           path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+            TuTorClient/build/libs/*.jar
+            !TuTorClient/build/libs/*-sources.jar
           if-no-files-found: error
           retention-days: 14
