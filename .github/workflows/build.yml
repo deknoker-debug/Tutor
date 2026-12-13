@@ -1,3 +1,4 @@
+
 name: Build TuTor Client
 
 on:
@@ -19,33 +20,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 21
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
 
-      - name: Verify Gradle wrapper
-        working-directory: TuTorClient
-        run: |
-          test -f gradlew
-          test -f gradle/wrapper/gradle-wrapper.jar
-          test -f gradle/wrapper/gradle-wrapper.properties
-          chmod +x gradlew
-
-      - name: Set up Gradle
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Minecraft mod
+      - name: Build TuTor Client
         working-directory: TuTorClient
-        run: ./gradlew --no-daemon clean build
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon clean build
 
-      - name: Upload built JAR
+      - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: TuTor-Client-1.0
-          path: |
-            TuTorClient/build/libs/*.jar
-            !TuTorClient/build/libs/*-sources.jar
+          path: TuTorClient/build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
